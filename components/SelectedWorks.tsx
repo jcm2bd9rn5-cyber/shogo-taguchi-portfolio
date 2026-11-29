@@ -5,7 +5,8 @@ const works = [
     href: "https://strive-lp-xi.vercel.app/",
     url: "OFFICIAL SITE",
     tags: ["Flutter", "Firebase", "iOS / Android"],
-    award: null,
+    event: "技育展2026",
+    award: "決勝大会出場作品",
     compact: false,
   },
   {
@@ -14,6 +15,7 @@ const works = [
     href: "https://lp.gurumeet.net/",
     url: "OFFICIAL SITE",
     tags: ["Flutter", "FastAPI", "チーム開発"],
+    event: "技育CAMP 2026",
     award: "サポーターズ賞 受賞",
     compact: false,
   },
@@ -23,6 +25,7 @@ const works = [
     href: "https://github.com/jcm2bd9rn5-cyber/construction-drawing-intelligence",
     url: "GITHUB",
     tags: ["FastAPI", "pgvector", "Grounded RAG"],
+    event: null,
     award: null,
     compact: true,
   },
@@ -43,9 +46,9 @@ export function SelectedWorks() {
               <span className={`work-name${work.compact ? " work-name--compact" : ""}`}>{work.name}</span>
               <span className="work-details">
                 {work.award && (
-                  <span className="work-award" aria-label={"技育CAMP 2026 " + work.award}>
-                    <span className="work-award-icon" aria-hidden="true">★</span>
-                    <span className="work-award-copy"><small>技育CAMP 2026</small><strong>{work.award}</strong></span>
+                  <span className="work-award" aria-label={work.event + " " + work.award}>
+                    <span className="work-award-icon" aria-hidden="true">{work.event === "技育展2026" ? "◆" : "★"}</span>
+                    <span className="work-award-copy"><small>{work.event}</small><strong>{work.award}</strong></span>
                   </span>
                 )}
                 <span className="work-description">{work.description}</span>
