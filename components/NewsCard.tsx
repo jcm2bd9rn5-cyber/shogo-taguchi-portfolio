@@ -7,8 +7,8 @@ export function NewsCard({ entry }: { entry: NewsEntry }) {
     <article className="news-card">
       <Link className="news-card-link" href={`/news/${entry.slug}`}>
         <div className="news-card-image">
-          <Image src={entry.image} alt={entry.imageAlt} width={480} height={360} unoptimized />
-          <span className="news-photo-label" aria-hidden="true">FIELD NOTES / 2026</span>
+          <Image src={entry.image} alt={entry.imageAlt} width={entry.imageWidth} height={entry.imageHeight} unoptimized />
+          <span className="news-photo-label" aria-hidden="true">FIELD NOTES / {entry.date.slice(0, 4)}</span>
         </div>
         <div className="news-card-copy">
           <div className="news-entry-meta">

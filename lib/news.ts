@@ -6,6 +6,9 @@ export type NewsEntry = {
   summary: string;
   image: string;
   imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
+  eventLabel?: { name: string; status: string };
   caption: string;
   paragraphs: readonly string[];
   projectUrl: string;
@@ -22,6 +25,9 @@ export const newsEntries: readonly [NewsEntry, ...NewsEntry[]] = [
     image: "/images/news/geek-exhibition-2026.webp",
     imageAlt: "技育展2026の決勝大会でStriveのスライドを映しながら登壇している様子",
     caption: "技育展2026 決勝大会 / 登壇時の様子",
+    imageWidth: 480,
+    imageHeight: 360,
+    eventLabel: { name: "GEEK EXHIBITION 2026", status: "FINALIST" },
     paragraphs: [
       "2026年11月28日、個人開発している筋トレ記録アプリ「Strive」で、技育展2026の決勝大会に出場しました。",
       "Striveは、筋トレの記録・分析・競争を通じてトレーニングの継続を支えるアプリです。自分自身の筋トレ経験をもとに企画し、iOS・Androidの両プラットフォームで公開しています。登壇時点で累計1,600ダウンロードを超えました。",

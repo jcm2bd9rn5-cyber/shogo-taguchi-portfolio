@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${entry.title} — 田口 将伍`,
     description: entry.summary,
     alternates: { canonical: url },
-    openGraph: { title: entry.title, description: entry.summary, url, type: "article", publishedTime: entry.date, images: [{ url: entry.image, width: 480, height: 360, alt: entry.imageAlt }] },
+    openGraph: { title: entry.title, description: entry.summary, url, type: "article", publishedTime: entry.date, images: [{ url: entry.image, width: entry.imageWidth, height: entry.imageHeight, alt: entry.imageAlt }] },
     twitter: { card: "summary_large_image", title: entry.title, description: entry.summary, images: [entry.image] },
   };
 }
@@ -38,9 +38,9 @@ export default async function NewsArticle({ params }: Props) {
         </header>
         <div className="news-article-grid">
           <figure className="news-article-figure">
-            <Image src={entry.image} alt={entry.imageAlt} width={480} height={360} unoptimized />
+            <Image src={entry.image} alt={entry.imageAlt} width={entry.imageWidth} height={entry.imageHeight} unoptimized />
             <figcaption>{entry.caption}</figcaption>
-            <div className="news-event-label"><span>GEEK EXHIBITION 2026</span><strong>FINALIST</strong></div>
+            {entry.eventLabel && <div className="news-event-label"><span>{entry.eventLabel.name}</span><strong>{entry.eventLabel.status}</strong></div>}
           </figure>
           <div className="news-article-body">
             <h2>活動報告</h2>

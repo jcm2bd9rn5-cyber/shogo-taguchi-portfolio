@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "近況報告 — 田口 将伍",
   description: "個人開発・技術イベント・登壇など、田口将伍の活動記録。",
   alternates: { canonical: "/news" },
-  openGraph: { title: "近況報告 — 田口 将伍", description: "開発と技術イベントの活動記録。", url: "/news", images: [{ url: newsEntries[0].image, width: 480, height: 360, alt: newsEntries[0].imageAlt }] },
+  openGraph: { title: "近況報告 — 田口 将伍", description: "開発と技術イベントの活動記録。", url: "/news", images: [{ url: newsEntries[0].image, width: newsEntries[0].imageWidth, height: newsEntries[0].imageHeight, alt: newsEntries[0].imageAlt }] },
 };
 
 export default function NewsPage() {
