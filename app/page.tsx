@@ -2,6 +2,9 @@ import { KoiCanvas } from "@/components/KoiCanvas";
 import { MotionSystem } from "@/components/MotionSystem";
 import { SelectedWorks } from "@/components/SelectedWorks";
 import { TechStack } from "@/components/TechStack";
+import { NewsCard } from "@/components/NewsCard";
+import { newsEntries } from "@/lib/news";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -30,6 +33,7 @@ export default function Home() {
             <nav aria-label="メインナビゲーション">
               <a className="u373-link" href="#works">制作物</a>
               <a className="u373-link nav-secondary" href="#stack">技術</a>
+              <Link className="u373-link" href="/news">近況報告</Link>
               <a className="u373-link" href="https://github.com/jcm2bd9rn5-cyber" target="_blank" rel="noreferrer">GitHub ↗</a>
             </nav>
           </header>
@@ -75,10 +79,21 @@ export default function Home() {
           <SelectedWorks />
         </section>
 
+        <section className="news-home" id="news" aria-labelledby="news-title">
+          <div className="section-frame">
+            <div className="section-label" data-reveal><span>02</span><span>NEWS / UPDATES</span></div>
+            <div className="news-home-heading" data-reveal>
+              <div><p className="news-eyebrow">LATEST UPDATE</p><h2 id="news-title">近況報告</h2></div>
+              <Link className="news-view-all u373-link" href="/news">すべての近況報告 <span aria-hidden="true">↗</span></Link>
+            </div>
+            <div data-reveal><NewsCard entry={newsEntries[0]} /></div>
+          </div>
+        </section>
+
         <section className="stack" id="stack" aria-labelledby="stack-title">
           <div className="section-frame">
             <div className="section-label" data-reveal>
-              <span>02</span>
+              <span>03</span>
               <span>TOOLKIT</span>
             </div>
             <div className="stack-heading" data-reveal>
