@@ -83,7 +83,7 @@ export default function Home() {
             </div>
             <div className="stack-heading" data-reveal>
               <h2 id="stack-title">技術スタック</h2>
-              <p>実際の制作で使っている技術。</p>
+              <p>モバイルからWeb、バックエンド、AIまで。制作・試作で使用した主な技術。</p>
             </div>
             <TechStack />
           </div>
