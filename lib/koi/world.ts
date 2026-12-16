@@ -32,29 +32,48 @@ export class KoiWorld {
   width = 0;
   height = 0;
   time = 0;
-  scroll = 0;
   koi: Koi[] = [];
   minnows: Minnow[] = [];
   pointer = { x: 0, y: 0, active: false };
 
   resize(width: number, height: number) {
-    const firstLayout = this.width === 0;
+    const previousWidth = this.width;
+    const previousHeight = this.height;
     this.width = width;
     this.height = height;
-    if (firstLayout) this.seed();
-    else {
-      for (const koi of this.koi) {
-        for (let index = 0; index < KOI_NODES; index++) {
-          koi.nodes[index * 2] = clamp(koi.nodes[index * 2], -koi.length, width + koi.length);
-          koi.nodes[index * 2 + 1] = clamp(koi.nodes[index * 2 + 1], -koi.length, height + koi.length);
-        }
+    if (!previousWidth) {
+      this.seed();
+      return;
+    }
+    if (width === previousWidth && height === previousHeight) return;
+
+    const xScale = width / previousWidth;
+    const yScale = height / previousHeight;
+    const minSide = Math.min(width, height);
+    const previousMinSide = Math.min(previousWidth, previousHeight);
+    const lengthScale = this.bodyLength(minSide) / this.bodyLength(previousMinSide);
+    for (const koi of this.koi) {
+      koi.length *= lengthScale;
+      koi.orbitRadius *= minSide / previousMinSide;
+      for (let node = 0; node < KOI_NODES; node++) {
+        koi.nodes[node * 2] *= xScale;
+        koi.nodes[node * 2 + 1] *= yScale;
       }
     }
+    for (const minnow of this.minnows) {
+      minnow.x *= xScale;
+      minnow.y *= yScale;
+    }
+    this.pointer.active = false;
+  }
+
+  private bodyLength(minSide: number) {
+    return clamp(minSide * 0.63, 155, 500);
   }
 
   private seed() {
     const minSide = Math.min(this.width, this.height);
-    const baseLength = clamp(minSide * 0.58, 250, 500);
+    const baseLength = this.bodyLength(minSide);
     const specs: Array<Pick<Koi, "pattern" | "depth" | "orbitDirection"> & {
       size: number;
       x: number;
@@ -170,17 +189,6 @@ export class KoiWorld {
             desiredY += (dy / distance) * force;
           }
         }
-      }
-
-      // Keep the name and introduction calm and readable.
-      const quietX = (headX - this.width * 0.24) / (this.width * 0.27);
-      const quietY = (headY - this.height * 0.72) / (this.height * 0.23);
-      const quietDistance = quietX * quietX + quietY * quietY;
-      if (quietDistance < 1) {
-        const length = Math.sqrt(quietDistance) || 0.001;
-        const force = (1 - length) * 1.8;
-        desiredX += (quietX / length) * force;
-        desiredY += (quietY / length) * force;
       }
 
       const margin = koi.length * 0.12;

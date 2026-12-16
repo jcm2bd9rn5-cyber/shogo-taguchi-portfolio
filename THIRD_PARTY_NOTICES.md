@@ -13,7 +13,7 @@ The portfolio does not ship the `ascii-sharks` package. Its fixed-timestep lifec
 
 - Source: https://lucianlabs.dev/uxui-prompt/
 - License: MIT
-- Adapted element: #373 Five underline hovers
+- Adapted elements: #212 Hide-on-scroll header, #373 Five underline hovers, and #412 Mobile header menu
 - Attribution comments are retained in the component and stylesheet.
 
 ## Motion Reference
