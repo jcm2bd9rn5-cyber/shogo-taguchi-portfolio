@@ -28,6 +28,9 @@ export class KoiEngine {
     this.intersectionObserver.observe(canvas);
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
     canvas.addEventListener("pointermove", this.onPointerMove, { passive: true });
+    canvas.addEventListener("pointerdown", this.onPointerMove, { passive: true });
+    canvas.addEventListener("pointerup", this.onPointerLeave);
+    canvas.addEventListener("pointercancel", this.onPointerLeave);
     window.addEventListener("blur", this.onPointerLeave);
     canvas.addEventListener("pointerleave", this.onPointerLeave);
     this.resize();
@@ -46,6 +49,9 @@ export class KoiEngine {
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
+    this.canvas.removeEventListener("pointerdown", this.onPointerMove);
+    this.canvas.removeEventListener("pointerup", this.onPointerLeave);
+    this.canvas.removeEventListener("pointercancel", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
     this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
   }
@@ -103,7 +109,7 @@ export class KoiEngine {
     const inside = x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height;
     this.world.pointer.x = x;
     this.world.pointer.y = y;
-    this.world.pointer.active = inside && event.pointerType !== "touch";
+    this.world.pointer.active = inside && (event.pointerType !== "touch" || event.buttons > 0);
   };
 
   private onPointerLeave = () => {

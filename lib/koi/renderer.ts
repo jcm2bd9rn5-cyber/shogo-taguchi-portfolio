@@ -114,7 +114,7 @@ export class KoiRenderer {
     for (const fish of world.minnows) {
       const angle = Math.atan2(fish.vy, fish.vx);
       const glyph = Math.abs(Math.sin(angle)) > 0.72 ? "|" : Math.sin(angle) > 0.25 ? "/" : Math.sin(angle) < -0.25 ? "\\" : "—";
-      context.fillStyle = `rgba(117,88,67,${(0.09 + fish.depth * 0.15).toFixed(3)})`;
+      context.fillStyle = `rgba(186,137,132,${(0.08 + fish.depth * 0.14).toFixed(3)})`;
       context.fillText(glyph, fish.x, fish.y);
     }
   }
@@ -320,15 +320,15 @@ export class KoiRenderer {
       if (flag === FLAG_EDGE) {
         const glyph = EDGE_GLYPHS[(key >>> 8) % EDGE_GLYPHS.length];
         const alpha = (0.23 + shade * 0.45) * depth;
-        context.fillStyle = color === COLOR_RED ? `rgba(154,62,47,${alpha})` : `rgba(117,94,78,${alpha})`;
+        context.fillStyle = color === COLOR_RED ? `rgba(238,96,88,${alpha})` : `rgba(221,202,194,${alpha})`;
         context.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
         continue;
       }
 
       if (flag === FLAG_EYE) {
-        context.fillStyle = `rgba(56,39,32,${0.9 * depth})`;
+        context.fillStyle = `rgba(34,24,24,${0.9 * depth})`;
         context.fillRect(x + 1, y + 1, cw - 1, ch - 1);
-        context.fillStyle = "#fffdf9";
+        context.fillStyle = "#fff9f6";
         context.fillText("·", x + cw / 2, y + ch / 2);
         continue;
       }
@@ -336,15 +336,16 @@ export class KoiRenderer {
       let background: string;
       let foreground: string;
       if (color === COLOR_RED) {
-        background = `rgba(${Math.round(143 + shade * 43)},${Math.round(59 + shade * 33)},${Math.round(44 + shade * 30)},${0.84 * depth})`;
-        foreground = `rgba(255,240,222,${0.85 * depth})`;
+        background = `rgba(${Math.round(173 + shade * 66)},${Math.round(39 + shade * 40)},${Math.round(37 + shade * 39)},${0.9 * depth})`;
+        foreground = `rgba(255,226,215,${0.86 * depth})`;
       } else if (color === COLOR_BLACK) {
-        background = `rgba(69,51,43,${0.83 * depth})`;
-        foreground = `rgba(245,227,211,${0.83 * depth})`;
+        background = `rgba(63,44,43,${0.86 * depth})`;
+        foreground = `rgba(205,182,177,${0.8 * depth})`;
       } else {
-        const level = Math.round(183 + shade * 55);
-        background = `rgba(${level + 12},${level + 3},${level - 9},${0.78 * depth})`;
-        foreground = `rgba(83,60,47,${(0.42 + shade * 0.2) * depth})`;
+        const level = Math.round(161 + shade * 67);
+        background = `rgba(${level + 12},${level + 5},${level + 1},${0.76 * depth})`;
+        foreground = `rgba(255,240,233,${(0.58 - shade * 0.22) * depth})`;
+        if (shade > 0.5) foreground = `rgba(40,28,28,${0.72 * depth})`;
       }
 
       context.fillStyle = background;

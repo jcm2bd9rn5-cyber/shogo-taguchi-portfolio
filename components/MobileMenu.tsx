@@ -1,11 +1,13 @@
 // Lucian UX/UI Prompt #412 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#412
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState, type CSSProperties } from "react";
 import "./MobileMenu.css";
 
-export function MobileMenu({ links, githubUrl }: {
+export function MobileMenu({ links, active, githubUrl }: {
   links: readonly { href: string; label: string }[];
+  active?: string;
   githubUrl: string;
 }) {
   const menuId = useId();
@@ -43,9 +45,9 @@ export function MobileMenu({ links, githubUrl }: {
           <ul className="u412-ln">
             {links.map(({ href, label }, index) => (
               <li key={href} style={{ "--i": index } as CSSProperties}>
-                <a href={href} lang="en" onClick={closeMenu}>
+                <Link href={href} lang="en" aria-current={href === active ? "page" : undefined} onClick={closeMenu}>
                   {label}<span aria-hidden="true">›</span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

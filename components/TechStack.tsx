@@ -83,7 +83,7 @@ function SkillIcon({ technology }: { technology: Technology }) {
 
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" role="presentation">
-      <path d={technology.brand.path} fill={["000000", "010101", "1B1F23"].includes(technology.brand.hex.toUpperCase()) ? "#302722" : "#" + technology.brand.hex} />
+      <path d={technology.brand.path} fill={["000000", "010101", "1B1F23", "1C2024", "003B57"].includes(technology.brand.hex.toUpperCase()) ? "var(--ink)" : "#" + technology.brand.hex} />
     </svg>
   );
 }

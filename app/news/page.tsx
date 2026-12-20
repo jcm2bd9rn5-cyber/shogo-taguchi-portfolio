@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <main className="news-page">
+    <main id="main-content" tabIndex={-1} className="news-page">
       <div className="news-page-inner">
         <div className="news-page-heading">
           <p className="landing-eyebrow" lang="en">News</p>

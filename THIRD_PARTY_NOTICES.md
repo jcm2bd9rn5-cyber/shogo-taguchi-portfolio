@@ -21,7 +21,7 @@ The portfolio does not ship the `ascii-sharks` package. Its fixed-timestep lifec
 - Source: https://motion-reference.takayustudio.jp/
 - Use: visual and timing reference only
 
-The portfolio uses independently written CSS and TypeScript for its mask reveal, staggered entrance, magnetic response, pointer follower, and scroll progress. No Motion Reference source code or media is included.
+The portfolio uses CSS and TypeScript for small transitions and scroll progress. No Motion Reference source code or media is included.
 
 ## Simple Icons
 
@@ -35,6 +35,11 @@ Brand glyphs in the technology stack are rendered from Simple Icons. Product nam
 
 - Strive service description: publicly distributed on https://strive-lp-xi.vercel.app/
 - GuruMeet service description: publicly distributed on https://lp.gurumeet.net/
+- Strive engineering details: https://github.com/jcm2bd9rn5-cyber/strive-engineering-showcase
+- GuruMeet technical details: https://github.com/SHOGARI/GuruMeet
+- Profile avatar: the portfolio owner's public GitHub account, https://github.com/jcm2bd9rn5-cyber
+- Multipage navigation and content organization reference: https://github.com/med-000/med_portfolio
+- Portfolio information hierarchy references: https://brittanychiang.com/, https://leerob.com/, https://www.0cuopen.com/, and https://miiiwa.com/
 
 ## Skill Icons
 

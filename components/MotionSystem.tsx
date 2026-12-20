@@ -2,8 +2,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function MotionSystem() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const root = document.documentElement;
     const header = document.querySelector(".u212");
@@ -45,7 +48,7 @@ export function MotionSystem() {
       header.classList.remove("is-solid", "is-hide");
       progress.style.removeProperty("transform");
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
