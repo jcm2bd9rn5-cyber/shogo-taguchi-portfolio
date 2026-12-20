@@ -10,10 +10,8 @@ body > main { flex: 1; }
 .header-inner { gap: clamp(.85rem, 2vw, 2rem); }
 .desktop-nav { gap: clamp(.8rem, 2.1vw, 2rem); }
 
-.about-more span { color: var(--accent); }
 .heading-with-link { display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem; }
 .heading-with-link > div > p { margin: 0 0 .65rem; color: var(--accent); font: 555 .73rem var(--font-mono), monospace; letter-spacing: .115em; text-transform: uppercase; }
-.about-more { display: inline-block; margin-top: 1.6rem; font-size: .8rem; }
 .work-category { margin: 0 0 .5rem; color: var(--muted); font-size: .7rem; font-weight: 500; }
 .work-card { min-height: 0; }
 
