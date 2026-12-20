@@ -14,6 +14,7 @@ export function SelectedWorks() {
               <h3>
                 <Link className="work-link" href={`/projects/${project.slug}`}>
                   <span lang="en">{project.name}</span>
+                  <span className="work-arrow" aria-hidden="true">↗</span>
                 </Link>
               </h3>
               <p className="work-description">{project.description}</p>
@@ -21,7 +22,6 @@ export function SelectedWorks() {
               <ul className="work-tags" aria-label="使用技術">
                 {project.tags.map((tag) => <li className="work-tag" key={tag}>{tag}</li>)}
               </ul>
-              <span className="work-url" aria-hidden="true">詳細を見る <span>↗</span></span>
             </div>
           </article>
         </li>
