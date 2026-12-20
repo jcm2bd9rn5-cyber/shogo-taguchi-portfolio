@@ -33,7 +33,6 @@ export function KoiCanvas() {
         <span className="koi-label" lang="en"><span className="koi-dot" aria-hidden="true" /> ASCII KOI</span>
         <button className="hero-ascii-toggle" type="button" onClick={toggleMotion} aria-label={paused ? "鯉の動きを再開する" : "鯉の動きを一時停止する"}>
           <span className="koi-control-icon" data-paused={paused} aria-hidden="true" />
-          <span>{paused ? "再開" : "一時停止"}</span>
         </button>
       </figcaption>
     </figure>

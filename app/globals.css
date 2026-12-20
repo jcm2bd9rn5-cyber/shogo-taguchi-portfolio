@@ -2,21 +2,21 @@
 
 :root {
   color-scheme: dark;
-  --ink: #f5ede8;
-  --paper: #0c0909;
-  --surface: #151111;
-  --wash: #1a1313;
+  --ink: #f6f5f1;
+  --paper: #0a0a0a;
+  --surface: #141414;
+  --wash: #191919;
   --white: #fff9f6;
-  --copy: #d9ceca;
-  --muted: #b7a6a2;
-  --line: #342727;
-  --line-strong: #604443;
-  --accent: #f07269;
-  --accent-fill: #bc302f;
-  --accent-strong: #a02425;
+  --copy: #dededb;
+  --muted: #aaa9a6;
+  --line: #2b2b2b;
+  --line-strong: #454544;
+  --accent: #ff4938;
+  --accent-fill: #df291a;
+  --accent-strong: #bd2016;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.76, 0, .24, 1);
-  --page-x: clamp(1.2rem, 4.1vw, 4rem);
+  --page-x: clamp(1.2rem, 6.3vw, 7rem);
 }
 
 html { background: var(--paper); color: var(--ink); scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
@@ -56,7 +56,7 @@ a { color: inherit; text-decoration: none; }
   content: "";
   transform: scaleX(0);
   transform-origin: 100% 50%;
-  transition: transform .42s var(--ease-in-out);
+  transition: transform .35s cubic-bezier(.6, 0, .2, 1);
 }
 .u373-link:hover::after, .u373-link:focus-visible::after { transform: scaleX(1); transform-origin: 0 50%; }
 

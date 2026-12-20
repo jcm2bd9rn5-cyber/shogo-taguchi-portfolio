@@ -1,15 +1,13 @@
 import { KoiRenderer } from "./renderer";
 import { KoiWorld } from "./world";
 
-const FIXED_STEP = 1 / 60;
-const MAX_STEPS = 4;
+const FRAME_INTERVAL = 1 / 30;
 
 export class KoiEngine {
   private world = new KoiWorld();
   private renderer: KoiRenderer;
   private animationFrame = 0;
   private previousTime = 0;
-  private accumulator = 0;
   private visible = true;
   private paused = false;
   private disposed = false;
@@ -62,8 +60,7 @@ export class KoiEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.renderer.resize(bounds.width, bounds.height, dpr);
     this.world.resize(bounds.width, bounds.height);
-    if (this.reducedMotion.matches) this.drawStill();
-    else if (this.paused) this.renderer.render(this.world);
+    this.renderer.render(this.world);
   };
 
   private schedule() {
@@ -75,30 +72,18 @@ export class KoiEngine {
 
   private frame = (time: number) => {
     const elapsed = Math.min(0.1, (time - this.previousTime) / 1000);
-    this.previousTime = time;
-    this.accumulator += elapsed;
-    let steps = 0;
-    while (this.accumulator >= FIXED_STEP && steps < MAX_STEPS) {
-      this.world.step(FIXED_STEP);
-      this.accumulator -= FIXED_STEP;
-      steps++;
+    if (elapsed >= FRAME_INTERVAL) {
+      this.previousTime = time - (elapsed % FRAME_INTERVAL) * 1000;
+      this.world.step(elapsed - elapsed % FRAME_INTERVAL);
+      this.renderer.render(this.world);
     }
-    if (steps === MAX_STEPS) this.accumulator = 0;
-    this.renderer.render(this.world);
     this.animationFrame = requestAnimationFrame(this.frame);
   };
-
-  private drawStill() {
-    if (this.world.time < 3.5) {
-      for (let step = 0; step < 210; step++) this.world.step(FIXED_STEP);
-    }
-    this.renderer.render(this.world);
-  }
 
   private onMotionPreference = () => {
     if (this.reducedMotion.matches) {
       cancelAnimationFrame(this.animationFrame);
-      this.drawStill();
+      this.renderer.render(this.world);
     } else this.schedule();
   };
 
@@ -109,6 +94,9 @@ export class KoiEngine {
     const inside = x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height;
     this.world.pointer.x = x;
     this.world.pointer.y = y;
+    if (event.type === "pointerdown" && inside && !this.paused && !this.reducedMotion.matches) {
+      this.world.ripple();
+    }
     this.world.pointer.active = inside && (event.pointerType !== "touch" || event.buttons > 0);
   };
 

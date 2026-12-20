@@ -1,359 +1,132 @@
-import { clamp, hash3, smoothstep } from "./math";
-import { KOI_NODES, type Koi, type KoiWorld } from "./world";
+import { TAU, hash3 } from "./math";
+import { paintFish } from "./fish";
+import type { KoiWorld } from "./world";
 
-const SUBSAMPLES = [0.24, 0.28, 0.76, 0.28, 0.24, 0.74, 0.76, 0.74];
-const SKIN_GLYPHS = ["·", ":", "+", "*", "#", "@"];
-const EDGE_GLYPHS = ["·", ".", "'", ":"];
-const FIN_GLYPHS = ["~", ":", ";", "+"];
+type Brush = CanvasRenderingContext2D;
+const extent = 600;
 
-const FLAG_BODY = 1;
-const FLAG_EDGE = 2;
-const FLAG_FIN = 3;
-const FLAG_EYE = 4;
+function pond(ctx: Brush) {
+  // Broken concentric rings and flecks of ink outside the sun.
+  for (let i = 0; i < 96; i++) {
+    const radius = 176 + hash3(i, 2, 11) * 118;
+    const start = hash3(i, 2, 6) * TAU;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, start, start + hash3(i, 3, 1) * 1.7);
+    ctx.strokeStyle = i % 4 ? "#eeede821" : "#ff392f56";
+    ctx.lineWidth = i % 6 ? .55 : 1;
+    ctx.stroke();
+  }
 
-const COLOR_WHITE = 0;
-const COLOR_RED = 1;
-const COLOR_BLACK = 2;
+  for (let i = 0; i < 1850; i++) {
+    const angle = TAU * hash3(i, 6, 2);
+    const radius = 140 + Math.pow(hash3(i, 7, 7), 1.9) * 188;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    const size = .7 + 2.7 * Math.pow(hash3(i, 8, 6), 6);
+    ctx.fillStyle = i % 5 ? "#ff3527" : "#f6e9ce";
+    ctx.globalAlpha = .15 + hash3(i, 2, 9) * .84;
+    ctx.fillRect(x, y, size, size);
+  }
 
-function inTriangle(
-  px: number,
-  py: number,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  cx: number,
-  cy: number,
-) {
-  const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
-  const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
-  const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
-  const hasNegative = d1 < 0 || d2 < 0 || d3 < 0;
-  const hasPositive = d1 > 0 || d2 > 0 || d3 > 0;
-  return !(hasNegative && hasPositive);
-}
-
-/** Top-down koi silhouette: blunt head, full shoulders, slim peduncle and soft fan tail. */
-function koiHalfWidth(s: number) {
-  if (s < 0.09) return 0.105 + 0.027 * smoothstep(0, 0.09, s);
-  if (s < 0.24) return 0.132 + 0.02 * smoothstep(0.09, 0.24, s);
-  if (s < 0.56) return 0.152 - 0.034 * smoothstep(0.24, 0.56, s);
-  if (s < 0.82) return 0.118 - 0.092 * smoothstep(0.56, 0.82, s);
-  if (s < 0.88) return 0.026;
-  const fan = Math.sin(((s - 0.88) / 0.12) * Math.PI);
-  return 0.022 + fan * 0.112;
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, 165, 0, TAU);
+  const gradient = ctx.createLinearGradient(0, -165, 0, 165);
+  gradient.addColorStop(0, "#ff442b");
+  gradient.addColorStop(.45, "#e62114");
+  gradient.addColorStop(1, "#450705");
+  ctx.fillStyle = gradient;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "#090909";
+  for (let y = -165; y < 165; y += 2) {
+    const darkness = (y + 165) / 330;
+    ctx.globalAlpha = .1 + .55 * darkness ** 2;
+    ctx.fillRect(-165, y, 330, .65);
+    for (let x = -165; x < 165; x += 2) {
+      ctx.globalAlpha = hash3(x, y, 1) ** 3 * (.36 + darkness * .75);
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  for (let i = 0; i < 155; i++) {
+    const y = 165 - hash3(i, 1, 7) ** 2 * 330;
+    ctx.globalAlpha = .15 + .8 * hash3(i, 9, 3);
+    ctx.fillRect(hash3(i, 1, 1) * 330 - 188, y, hash3(i, 3, 2) * 66, i % 6 ? 1 : 2);
+  }
+  ctx.restore();
 }
 
 export class KoiRenderer {
-  private context: CanvasRenderingContext2D;
-  private width = 0;
-  private height = 0;
-  private dpr = 1;
-  private cellWidth = 10;
-  private cellHeight = 15;
-  private columns = 0;
-  private rows = 0;
-  private flag = new Uint8Array(0);
-  private shade = new Float32Array(0);
-  private color = new Uint8Array(0);
-  private key = new Uint32Array(0);
-  private depth = new Float32Array(0);
-  private spine = new Float32Array(KOI_NODES * 2);
-  private arc = new Float32Array(KOI_NODES);
-  private arcTotal = 1;
-  private currentKoi!: Koi;
-  private finLeft = 0;
-  private finRight = 0;
-  private hitFlag = 0;
-  private hitShade = 0;
-  private hitColor = 0;
-  private hitS = 0;
-  private hitV = 0;
-  private hitDistance = 0;
+  private context: Brush;
+  private background = document.createElement("canvas");
+  private mask = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  private scale = 1;
 
   constructor(private canvas: HTMLCanvasElement) {
-    const context = canvas.getContext("2d", { alpha: true });
-    if (!context) throw new Error("Canvas 2D is unavailable");
-    this.context = context;
+    this.context = canvas.getContext("2d")!;
+    this.mask.canvas.width = this.mask.canvas.height = extent;
   }
 
   resize(width: number, height: number, dpr: number) {
-    this.width = width;
-    this.height = height;
-    this.dpr = dpr;
-    this.cellWidth = clamp(Math.round(width / 132), 7, 11);
-    this.cellHeight = Math.round(this.cellWidth * 1.42);
-    this.columns = Math.ceil(width / this.cellWidth);
-    this.rows = Math.ceil(height / this.cellHeight);
-    this.canvas.width = Math.round(width * dpr);
-    this.canvas.height = Math.round(height * dpr);
-    const total = this.columns * this.rows;
-    this.flag = new Uint8Array(total);
-    this.shade = new Float32Array(total);
-    this.color = new Uint8Array(total);
-    this.key = new Uint32Array(total);
-    this.depth = new Float32Array(total);
+    this.canvas.width = this.background.width = Math.round(width * dpr);
+    this.canvas.height = this.background.height = Math.round(height * dpr);
+    this.scale = Math.min(this.canvas.height, this.canvas.width) / extent;
+    const bg = this.background.getContext("2d")!;
+    bg.translate(this.canvas.width / 2, this.canvas.height / 2);
+    bg.scale(this.scale, this.scale);
+    pond(bg);
   }
 
   render(world: KoiWorld) {
-    if (!this.columns) return;
-    this.rasterize(world.koi);
-    const context = this.context;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    context.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.drawMinnows(world);
-    this.drawKoi();
+    const ctx = this.context;
+    const { width, height } = this.canvas;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(this.background, 0, 0);
+    ctx.setTransform(this.scale, 0, 0, this.scale, width / 2, height / 2);
+    for (const ripple of world.ripples) {
+      const age = (world.time - ripple.start) / 2.3;
+      ctx.strokeStyle = `rgba(255,240,221,${.55 * (1 - age)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(ripple.x * width / this.scale, ripple.y * height / this.scale, 155 * Math.sqrt(age), 0, TAU);
+      ctx.stroke();
+    }
+
+    const mask = this.mask;
+    mask.setTransform(1, 0, 0, 1, 0, 0);
+    mask.clearRect(0, 0, extent, extent);
+    mask.translate(extent / 2, extent / 2);
+    paintFish(mask, world.time, world.angle - 1.69, false);
+    paintFish(mask, world.time + 1.5, world.angle + 1.43, true);
+    ctx.translate(extent * world.drift.x, extent * world.drift.y);
+    this.drawCharacters();
   }
 
-  private drawMinnows(world: KoiWorld) {
-    const context = this.context;
-    context.font = `500 ${Math.round(this.cellHeight * 0.58)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    for (const fish of world.minnows) {
-      const angle = Math.atan2(fish.vy, fish.vx);
-      const glyph = Math.abs(Math.sin(angle)) > 0.72 ? "|" : Math.sin(angle) > 0.25 ? "/" : Math.sin(angle) < -0.25 ? "\\" : "—";
-      context.fillStyle = `rgba(186,137,132,${(0.08 + fish.depth * 0.14).toFixed(3)})`;
-      context.fillText(glyph, fish.x, fish.y);
-    }
-  }
-
-  private rasterize(koi: Koi[]) {
-    this.flag.fill(0);
-    this.depth.fill(0);
-    for (const fish of koi) {
-      this.currentKoi = fish;
-      const length = fish.length;
-      const nodes = fish.nodes;
-      const swim = clamp(fish.speed / 42, 0.55, 1.2);
-
-      // A travelling wave grows towards the tail. The simulation spine remains stable;
-      // this render spine adds muscle and fin motion without destabilising steering.
-      for (let node = 0; node < KOI_NODES; node++) {
-        const s = node / (KOI_NODES - 1);
-        const previous = Math.max(0, node - 1);
-        const next = Math.min(KOI_NODES - 1, node + 1);
-        let tangentX = nodes[previous * 2] - nodes[next * 2];
-        let tangentY = nodes[previous * 2 + 1] - nodes[next * 2 + 1];
-        const tangentLength = Math.hypot(tangentX, tangentY) || 1;
-        tangentX /= tangentLength;
-        tangentY /= tangentLength;
-        const amplitude = length * 0.052 * Math.pow(s, 1.75) * swim;
-        const offset = amplitude * Math.sin(fish.phase - s * 5.7);
-        this.spine[node * 2] = nodes[node * 2] - tangentY * offset;
-        this.spine[node * 2 + 1] = nodes[node * 2 + 1] + tangentX * offset;
+  private drawCharacters() {
+    const ctx = this.context;
+    const pixels = this.mask.getImageData(0, 0, extent, extent).data;
+    this.mask.save();
+    this.mask.globalCompositeOperation = "source-atop";
+    this.mask.fillStyle = "rgba(0,0,0,.67)";
+    this.mask.fillRect(-extent / 2, -extent / 2, extent, extent);
+    this.mask.restore();
+    ctx.drawImage(this.mask.canvas, -extent / 2, -extent / 2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 7px Menlo, monospace";
+    for (let y = 2; y < extent; y += 6) {
+      for (let x = 2; x < extent; x += 4) {
+        const i = (y * extent + x) * 4;
+        if (pixels[i + 3] < 50) continue;
+        const red = pixels[i] - pixels[i + 1] > 55;
+        const level = red ? pixels[i] : pixels[i + 1];
+        const chars = level > 201 ? "@#M%&" : level > 120 ? "+*xX#" : level > 50 ? ":;=?/" : " .";
+        const glyph = chars[Math.floor(hash3(x, y, 22) * chars.length)];
+        ctx.fillStyle = red ? "#ff3524" : level > 135 ? "#fff9ec" : "#b5ada1";
+        ctx.fillText(glyph, x - extent / 2, y - extent / 2);
       }
-
-      this.arc[0] = 0;
-      for (let node = 1; node < KOI_NODES; node++) {
-        this.arc[node] =
-          this.arc[node - 1] +
-          Math.hypot(
-            this.spine[node * 2] - this.spine[(node - 1) * 2],
-            this.spine[node * 2 + 1] - this.spine[(node - 1) * 2 + 1],
-          );
-      }
-      this.arcTotal = this.arc[KOI_NODES - 1] || 1;
-
-      const bank = clamp(fish.turn * 0.45, -0.22, 0.22);
-      const finBeat = 1 + Math.sin(fish.phase * 0.62 + fish.id) * 0.12;
-      this.finLeft = length * 0.19 * finBeat * (1 + bank);
-      this.finRight = length * 0.19 * finBeat * (1 - bank);
-
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-      for (let node = 0; node < KOI_NODES; node++) {
-        minX = Math.min(minX, this.spine[node * 2]);
-        minY = Math.min(minY, this.spine[node * 2 + 1]);
-        maxX = Math.max(maxX, this.spine[node * 2]);
-        maxY = Math.max(maxY, this.spine[node * 2 + 1]);
-      }
-      const reach = length * 0.19;
-      const columnStart = Math.max(0, Math.floor((minX - reach) / this.cellWidth));
-      const columnEnd = Math.min(this.columns - 1, Math.ceil((maxX + reach) / this.cellWidth));
-      const rowStart = Math.max(0, Math.floor((minY - reach) / this.cellHeight));
-      const rowEnd = Math.min(this.rows - 1, Math.ceil((maxY + reach) / this.cellHeight));
-
-      for (let row = rowStart; row <= rowEnd; row++) {
-        for (let column = columnStart; column <= columnEnd; column++) {
-          const x = column * this.cellWidth;
-          const y = row * this.cellHeight;
-          const centerHit = this.sampleKoi(x + this.cellWidth / 2, y + this.cellHeight / 2, length);
-          if (!centerHit && this.hitDistance > reach + this.cellHeight) continue;
-          const centerFlag = this.hitFlag;
-          const centerShade = this.hitShade;
-          const centerColor = this.hitColor;
-          const centerS = this.hitS;
-          const centerV = this.hitV;
-          let hits = centerHit ? 1 : 0;
-          for (let sample = 0; sample < SUBSAMPLES.length; sample += 2) {
-            if (
-              this.sampleKoi(
-                x + SUBSAMPLES[sample] * this.cellWidth,
-                y + SUBSAMPLES[sample + 1] * this.cellHeight,
-                length,
-              )
-            ) hits++;
-          }
-          if (!hits) continue;
-
-          const index = row * this.columns + column;
-          if (this.depth[index] > fish.depth) continue;
-          const coverage = hits / 5;
-          this.depth[index] = fish.depth;
-          this.key[index] = (hash3(Math.round(centerS * 79), Math.round(centerV / this.cellWidth), fish.id) * 4294967295) >>> 0;
-          if (centerHit && coverage >= 0.6) {
-            this.flag[index] = centerFlag;
-            this.shade[index] = centerShade;
-            this.color[index] = centerColor;
-          } else {
-            this.flag[index] = FLAG_EDGE;
-            this.shade[index] = coverage;
-            this.color[index] = centerColor;
-          }
-        }
-      }
-    }
-  }
-
-  private sampleKoi(px: number, py: number, length: number) {
-    let bestDistance = Infinity;
-    let bestS = 0;
-    let bestSignedDistance = 0;
-    let lightNormalX = 0;
-    let lightNormalY = 0;
-
-    for (let node = 0; node < KOI_NODES - 1; node++) {
-      const ax = this.spine[node * 2];
-      const ay = this.spine[node * 2 + 1];
-      const segmentX = this.spine[(node + 1) * 2] - ax;
-      const segmentY = this.spine[(node + 1) * 2 + 1] - ay;
-      const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY || 1;
-      const position = clamp(((px - ax) * segmentX + (py - ay) * segmentY) / segmentLengthSquared, 0, 1);
-      const closestX = ax + segmentX * position;
-      const closestY = ay + segmentY * position;
-      const dx = px - closestX;
-      const dy = py - closestY;
-      const distanceSquared = dx * dx + dy * dy;
-      if (distanceSquared >= bestDistance) continue;
-      bestDistance = distanceSquared;
-      const segmentLength = Math.sqrt(segmentLengthSquared);
-      bestS = (this.arc[node] + position * segmentLength) / this.arcTotal;
-      const sign = segmentX * (py - ay) - segmentY * (px - ax) >= 0 ? 1 : -1;
-      bestSignedDistance = Math.sqrt(distanceSquared) * sign;
-      lightNormalX = (-segmentY / segmentLength) * sign;
-      lightNormalY = (segmentX / segmentLength) * sign;
-    }
-
-    const s = bestS;
-    const distance = Math.sqrt(bestDistance);
-    const width = koiHalfWidth(s) * length;
-    const across = distance / (width || 1);
-    this.hitDistance = distance;
-    this.hitS = s;
-    this.hitV = bestSignedDistance;
-    this.hitColor = this.patternColor(s, bestSignedDistance / (width || 1));
-
-    if (distance <= width) {
-      const lighting = (lightNormalX * -0.55 + lightNormalY * -0.83) * across;
-      this.hitShade = clamp(0.72 - across * across * 0.42 + lighting * 0.2, 0.15, 1);
-      this.hitFlag = FLAG_BODY;
-      if (s > 0.055 && s < 0.13 && across > 0.58) {
-        this.hitFlag = FLAG_EYE;
-        this.hitColor = COLOR_BLACK;
-        this.hitShade = 0.1;
-      }
-      return true;
-    }
-
-    // Rounded pectoral fins flex independently as the fish banks and breathes.
-    const longitudinal = s * length;
-    const lateral = Math.abs(bestSignedDistance);
-    const finReach = bestSignedDistance > 0 ? this.finRight : this.finLeft;
-    if (inTriangle(longitudinal, lateral, length * 0.2, 0, length * 0.44, 0, length * 0.35, finReach)) {
-      this.hitFlag = FLAG_FIN;
-      this.hitColor = this.patternColor(clamp(s - 0.04, 0, 1), bestSignedDistance / finReach);
-      this.hitShade = 0.4 + 0.25 * (1 - lateral / finReach);
-      return true;
-    }
-    return false;
-  }
-
-  private patternColor(s: number, across: number) {
-    if (s > 0.86) return COLOR_WHITE;
-    const id = this.currentKoi.id;
-    const redField =
-      Math.sin(s * 17.4 + id * 1.7) * 0.75 +
-      Math.cos(s * 8.2 - across * 2.8 + id) * 0.55 +
-      Math.sin(s * 31 + across * 3.2) * 0.22;
-    if (s > 0.06 && s < 0.79 && redField > 0.47) return COLOR_RED;
-    if (this.currentKoi.pattern === "sanke" && s > 0.14 && s < 0.75) {
-      const blackField = Math.sin(s * 27 - id * 1.4) + Math.cos(across * 5.1 + s * 7.7);
-      if (blackField > 1.52) return COLOR_BLACK;
-    }
-    return COLOR_WHITE;
-  }
-
-  private drawKoi() {
-    const context = this.context;
-    const cw = this.cellWidth;
-    const ch = this.cellHeight;
-    context.font = `700 ${Math.round(ch * 0.72)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-
-    for (let index = 0; index < this.flag.length; index++) {
-      const flag = this.flag[index];
-      if (!flag) continue;
-      const column = index % this.columns;
-      const row = (index / this.columns) | 0;
-      const x = column * cw;
-      const y = row * ch;
-      const depth = 0.48 + this.depth[index] * 0.52;
-      const shade = this.shade[index];
-      const key = this.key[index];
-      const color = this.color[index];
-
-      if (flag === FLAG_EDGE) {
-        const glyph = EDGE_GLYPHS[(key >>> 8) % EDGE_GLYPHS.length];
-        const alpha = (0.23 + shade * 0.45) * depth;
-        context.fillStyle = color === COLOR_RED ? `rgba(238,96,88,${alpha})` : `rgba(221,202,194,${alpha})`;
-        context.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
-        continue;
-      }
-
-      if (flag === FLAG_EYE) {
-        context.fillStyle = `rgba(34,24,24,${0.9 * depth})`;
-        context.fillRect(x + 1, y + 1, cw - 1, ch - 1);
-        context.fillStyle = "#fff9f6";
-        context.fillText("·", x + cw / 2, y + ch / 2);
-        continue;
-      }
-
-      let background: string;
-      let foreground: string;
-      if (color === COLOR_RED) {
-        background = `rgba(${Math.round(173 + shade * 66)},${Math.round(39 + shade * 40)},${Math.round(37 + shade * 39)},${0.9 * depth})`;
-        foreground = `rgba(255,226,215,${0.86 * depth})`;
-      } else if (color === COLOR_BLACK) {
-        background = `rgba(63,44,43,${0.86 * depth})`;
-        foreground = `rgba(205,182,177,${0.8 * depth})`;
-      } else {
-        const level = Math.round(161 + shade * 67);
-        background = `rgba(${level + 12},${level + 5},${level + 1},${0.76 * depth})`;
-        foreground = `rgba(255,240,233,${(0.58 - shade * 0.22) * depth})`;
-        if (shade > 0.5) foreground = `rgba(40,28,28,${0.72 * depth})`;
-      }
-
-      context.fillStyle = background;
-      context.fillRect(x + 1, y + 1, cw - 1, ch - 1);
-      context.fillStyle = foreground;
-      const glyphs = flag === FLAG_FIN ? FIN_GLYPHS : SKIN_GLYPHS;
-      const glyphIndex = clamp(Math.floor((1 - shade) * glyphs.length), 0, glyphs.length - 1);
-      context.fillText(glyphs[(glyphIndex + (key % 2)) % glyphs.length], x + cw / 2, y + ch / 2 + 1);
     }
   }
 }
