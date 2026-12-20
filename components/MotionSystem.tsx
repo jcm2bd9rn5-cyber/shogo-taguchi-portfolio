@@ -1,122 +1,54 @@
+// Lucian UX/UI Prompt #212 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#212
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function MotionSystem() {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const root = document.documentElement;
+    const header = document.querySelector(".u212");
+    const progress = header?.querySelector<HTMLElement>(".u212-pg");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    root.classList.add("motion-ready");
+    if (!header || !progress) return;
 
-    const revealTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -10%", threshold: 0.12 },
-    );
-
-    revealTargets.forEach((target) => observer.observe(target));
-
-    const magneticTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-magnetic]"));
-    const magneticCleanups = magneticTargets.map((target) => {
-      const onMove = (event: PointerEvent) => {
-        if (reducedMotion.matches || event.pointerType === "touch") return;
-        const bounds = target.getBoundingClientRect();
-        const x = Math.max(-8, Math.min(8, (event.clientX - bounds.left - bounds.width / 2) * 0.04));
-        const y = Math.max(-5, Math.min(5, (event.clientY - bounds.top - bounds.height / 2) * 0.08));
-        target.style.setProperty("--magnet-x", `${x}px`);
-        target.style.setProperty("--magnet-y", `${y}px`);
-      };
-      const onLeave = () => {
-        target.style.setProperty("--magnet-x", "0px");
-        target.style.setProperty("--magnet-y", "0px");
-      };
-      target.addEventListener("pointermove", onMove);
-      target.addEventListener("pointerleave", onLeave);
-      return () => {
-        target.removeEventListener("pointermove", onMove);
-        target.removeEventListener("pointerleave", onLeave);
-      };
-    });
-
-    let targetX = -80;
-    let targetY = -80;
-    let currentX = targetX;
-    let currentY = targetY;
+    let last = window.scrollY;
+    let distance = 0;
     let frame = 0;
 
-    const render = () => {
-      currentX += (targetX - currentX) * 0.16;
-      currentY += (targetY - currentY) * 0.16;
-      if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
-      }
-      frame = requestAnimationFrame(render);
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - last;
+      last = y;
+      distance = (delta > 0) === (distance > 0) ? distance + delta : delta;
+      header.classList.toggle("is-solid", y > 20);
+      if (y < 60 || distance < -6 || reducedMotion.matches) header.classList.remove("is-hide");
+      else if (distance > 8) header.classList.add("is-hide");
+      const scrollable = Math.max(1, root.scrollHeight - window.innerHeight);
+      progress.style.transform = `scaleX(${Math.min(1, y / scrollable)})`;
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-      cursorRef.current?.classList.add("is-present");
-    };
-
-    const interactiveTargets = Array.from(document.querySelectorAll<HTMLElement>("a, button"));
-    const cursorCleanups = interactiveTargets.map((target) => {
-      const onEnter = () => cursorRef.current?.classList.add("is-active");
-      const onLeave = () => cursorRef.current?.classList.remove("is-active");
-      target.addEventListener("pointerenter", onEnter);
-      target.addEventListener("pointerleave", onLeave);
-      return () => {
-        target.removeEventListener("pointerenter", onEnter);
-        target.removeEventListener("pointerleave", onLeave);
-      };
-    });
-
-    let scrollTicking = false;
-    const updateProgress = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
-      scrollTicking = false;
-    };
-    const onScroll = () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      requestAnimationFrame(updateProgress);
-    };
-
-    if (!reducedMotion.matches) {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("scroll", onScroll, { passive: true });
-      frame = requestAnimationFrame(render);
-      updateProgress();
-    } else {
-      revealTargets.forEach((target) => target.classList.add("is-visible"));
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
     }
 
-    return () => {
-      observer.disconnect();
-      magneticCleanups.forEach((cleanup) => cleanup());
-      cursorCleanups.forEach((cleanup) => cleanup());
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-      root.classList.remove("motion-ready");
-    };
-  }, []);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    reducedMotion.addEventListener("change", schedule);
+    update();
 
-  return (
-    <>
-      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
-      <div className="cursor-follower" ref={cursorRef} aria-hidden="true" />
-    </>
-  );
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reducedMotion.removeEventListener("change", schedule);
+      cancelAnimationFrame(frame);
+      header.classList.remove("is-solid", "is-hide");
+      progress.style.removeProperty("transform");
+    };
+  }, [pathname]);
+
+  return null;
 }

@@ -1,117 +1,82 @@
+import Link from "next/link";
 import { KoiCanvas } from "@/components/KoiCanvas";
-import { MotionSystem } from "@/components/MotionSystem";
+import { NewsCard } from "@/components/NewsCard";
 import { SelectedWorks } from "@/components/SelectedWorks";
 import { TechStack } from "@/components/TechStack";
-import { NewsCard } from "@/components/NewsCard";
 import { newsEntries } from "@/lib/news";
-import Link from "next/link";
+import { profile } from "@/lib/profile";
 
 export default function Home() {
+  const latestNews = newsEntries[0];
+
   return (
-    <>
-      <MotionSystem />
-      <div className="page-wipe" aria-hidden="true">
-        <div className="intro-grid" />
-        <div className="intro-signature">
-          <span>SHOGO TAGUCHI</span>
-          <span>PORTFOLIO / TOKYO</span>
-        </div>
-        <div className="intro-status">
-          <span>INITIALIZING KOI SYSTEM</span>
-          <span>01—04</span>
-        </div>
-        <div className="intro-scan" />
-      </div>
-      <KoiCanvas className="ambient-koi" />
-      <a className="skip-link" href="#works">制作物へ移動</a>
-      <main>
-        <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-vignette" aria-hidden="true" />
-
-          <header className="site-header">
-            <a className="wordmark" href="#top" aria-label="ページ上部へ" data-magnetic>SHOGO TAGUCHI</a>
-            <nav aria-label="メインナビゲーション">
-              <a className="u373-link" href="#works">制作物</a>
-              <a className="u373-link nav-secondary" href="#stack">技術</a>
-              <Link className="u373-link" href="/news">近況報告</Link>
-              <a className="u373-link" href="https://github.com/jcm2bd9rn5-cyber" target="_blank" rel="noreferrer">GitHub ↗</a>
-            </nav>
-          </header>
-
-          <div className="hero-copy hero-profile-layout">
-            <div className="hero-identity">
-              <p className="hero-kicker"><span>PROFILE / 2005—</span></p>
-              <div className="hero-title-mask">
-                <h1 id="hero-title">田口 将伍</h1>
-              </div>
-              <a className="hero-link u373-link" href="#works" data-magnetic>制作物を見る <span aria-hidden="true">↓</span></a>
+    <main id="main-content" tabIndex={-1}>
+      <section className="hero landing-frame" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <p className="hero-kicker" lang="en">STUDENT DEVELOPER <span className="kicker-rule" aria-hidden="true" /></p>
+          <h1 id="hero-title" aria-label={profile.name}>
+            <span lang="en" aria-hidden="true">Shogo<br /><em>Taguchi<span className="hero-dot">.</span></em></span>
+          </h1>
+          <p className="hero-name" aria-hidden="true">{profile.name}</p>
+          <div className="hero-profile">
+            <div className="hero-affiliation">
+              <p>{profile.school}</p>
+              <p className="hero-profile-info">
+                <span>{profile.graduation}卒業予定</span>
+                <span>{profile.location}</span>
+              </p>
             </div>
-            <div className="hero-profile-copy">
-              <p className="hero-profile-lead">東京電機大学 情報システム工学科に在籍する学生エンジニアです。</p>
-              <p>身近な課題を起点に、企画・設計・実装・公開・改善まで取り組んでいます。</p>
-              <dl className="hero-facts">
-                <div><dt>ROLE</dt><dd>Student Developer</dd></div>
-                <div><dt>BASE</dt><dd>Tokyo</dd></div>
-                <div><dt>FOCUS</dt><dd>Product Engineering</dd></div>
-                <div><dt>GRADUATION</dt><dd>2028</dd></div>
-              </dl>
-            </div>
+            <p className="hero-description">{profile.headline.map((line) => <span key={line}>{line}</span>)}</p>
+            <p className="hero-bio">{profile.bio.map((line) => <span key={line}>{line}</span>)}</p>
           </div>
+          <div className="hero-actions">
+            <Link className="hero-primary" href="/projects">制作物を見る <span aria-hidden="true">↗</span></Link>
+            <Link className="u373-link hero-secondary" href="/about">プロフィール詳細 <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+        <KoiCanvas />
+      </section>
 
-          <div className="hero-spec" aria-hidden="true">
-            <span className="hero-live">LIVE</span>
-            <span>KOI SYSTEM</span>
-            <span>20 NODE</span>
-            <span>60 HZ</span>
-          </div>
-          <div className="hero-coordinates" aria-hidden="true">
-            <span>35.6762° N</span>
-            <span>139.6503° E</span>
-          </div>
-        </section>
+      <section className="home-update landing-frame" id="news" aria-labelledby="news-title">
+        <div className="update-heading">
+          <h2 id="news-title">近況報告</h2>
+          <Link className="u373-link update-all" href="/news">記事一覧 <span aria-hidden="true">↗</span></Link>
+        </div>
+        <NewsCard entry={latestNews} />
+      </section>
 
-        <section className="works" id="works" aria-labelledby="works-title">
-          <div className="works-intro" data-reveal>
-            <span>01</span>
+      <section className="works landing-section landing-frame" id="works" aria-labelledby="works-title">
+        <div className="landing-heading heading-with-link">
+          <div>
+            <p lang="en">Selected works</p>
             <h2 id="works-title">制作物</h2>
-            <p>つくったもの。</p>
           </div>
-          <SelectedWorks />
-        </section>
-
-        <section className="news-home" id="news" aria-labelledby="news-title">
-          <div className="section-frame">
-            <div className="section-label" data-reveal><span>02</span><span>NEWS / UPDATES</span></div>
-            <div className="news-home-heading" data-reveal>
-              <div><p className="news-eyebrow">LATEST UPDATE</p><h2 id="news-title">近況報告</h2></div>
-              <Link className="news-view-all u373-link" href="/news">すべての近況報告 <span aria-hidden="true">↗</span></Link>
-            </div>
-            <div data-reveal><NewsCard entry={newsEntries[0]} /></div>
-          </div>
-        </section>
-
-        <section className="stack" id="stack" aria-labelledby="stack-title">
-          <div className="section-frame">
-            <div className="section-label" data-reveal>
-              <span>03</span>
-              <span>TOOLKIT</span>
-            </div>
-            <div className="stack-heading" data-reveal>
-              <h2 id="stack-title">技術スタック</h2>
-              <p>モバイルからWeb、バックエンド、AIまで。制作・試作で使用した主な技術。</p>
-            </div>
-            <TechStack />
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="footer-meta">
-          <span>田口 将伍</span>
-          <a className="u373-link" href="https://github.com/jcm2bd9rn5-cyber" target="_blank" rel="noreferrer">GitHub ↗</a>
-          <span>© 2026</span>
+          <Link className="u373-link update-all" href="/projects">すべての制作物 <span aria-hidden="true">↗</span></Link>
         </div>
-      </footer>
-    </>
+        <SelectedWorks />
+      </section>
+
+      <section className="about landing-section" id="about" aria-labelledby="about-title">
+        <div className="landing-frame about-layout">
+          <div className="landing-heading">
+            <p lang="en">About</p>
+            <h2 id="about-title">プロフィール</h2>
+          </div>
+          <div className="about-copy">
+            <p className="about-lead">{profile.approach}</p>
+            <p>個人で制作したStriveの公開・改善から、GuruMeetでのチーム開発、AIを用いた図面検索まで、さまざまな課題を扱ってきました。</p>
+            <Link className="u373-link about-more" href="/about">プロフィール・活動年表を見る <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="stack landing-section landing-frame" id="stack" aria-labelledby="stack-title">
+        <div className="landing-heading">
+          <p lang="en">Skills</p>
+          <h2 id="stack-title">技術スタック</h2>
+        </div>
+        <TechStack />
+      </section>
+    </main>
   );
 }

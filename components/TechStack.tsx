@@ -83,7 +83,7 @@ function SkillIcon({ technology }: { technology: Technology }) {
 
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" role="presentation">
-      <path d={technology.brand.path} fill={["000000", "010101", "1B1F23"].includes(technology.brand.hex.toUpperCase()) ? "#e9dfda" : "#" + technology.brand.hex} />
+      <path d={technology.brand.path} fill={["000000", "010101", "1B1F23", "1C2024", "003B57"].includes(technology.brand.hex.toUpperCase()) ? "var(--ink)" : "#" + technology.brand.hex} />
     </svg>
   );
 }
@@ -96,18 +96,14 @@ export function TechStack() {
           className="tech-group"
           key={group.label}
           aria-labelledby={"tech-group-" + groupIndex}
-          data-reveal
         >
-          <div className="tech-group-heading">
-            <span>0{groupIndex + 1}</span>
+          <div className="tech-group-heading" lang="en">
             <h3 id={"tech-group-" + groupIndex}>{group.label}</h3>
           </div>
           <ul className="tech-grid">
-            {group.items.map((technology, itemIndex) => (
+            {group.items.map((technology) => (
               <li
                 key={technology.name}
-                data-reveal
-                style={{ "--reveal-delay": itemIndex * 35 + "ms" } as React.CSSProperties}
               >
                 <span className="tech-icon-wrap"><SkillIcon technology={technology} /></span>
                 <span className="tech-name">{technology.name}</span>

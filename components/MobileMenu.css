@@ -1,0 +1,71 @@
+/* Lucian UX/UI Prompt #412 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#412 */
+
+.u412 {
+  --ux-ink: var(--ink);
+  --ux-ink-3: var(--accent);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--wash);
+  --ux-line: var(--line-strong);
+  --ux-shadow: #0005;
+  --ux-shadow-strong: #000c;
+  --ux-accent: var(--accent);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  position: relative;
+  display: none;
+  color: var(--ux-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.u412-bg {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ux-line);
+  border-radius: 11px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  cursor: pointer;
+  transition: background-color .2s, transform .3s var(--ux-spring);
+}
+.u412-bg:hover { background: var(--ux-surface-2); }
+.u412-bg:active { transform: scale(.9); }
+.u412-bg i { position: absolute; width: 16px; height: 1.75px; border-radius: 2px; background: currentColor; transition: transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+.u412-bg i:first-child { transform: translateY(-3.5px); }
+.u412-bg i:last-child { transform: translateY(3.5px); }
+.u412.is-open .u412-bg i:first-child { transform: rotate(45deg); }
+.u412.is-open .u412-bg i:last-child { transform: rotate(-45deg); }
+.u412-sh {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+  width: min(292px, calc(100vw - 2 * var(--page-x)));
+  border-radius: 18px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 1px 2px var(--ux-shadow), 0 18px 40px -22px var(--ux-shadow-strong);
+  visibility: hidden;
+  transition: grid-template-rows .5s cubic-bezier(.25, 1, .35, 1), visibility .5s;
+}
+.u412.is-open .u412-sh { grid-template-rows: 1fr; visibility: visible; transition-property: grid-template-rows; }
+.u412-cd { min-height: 0; overflow: hidden; }
+.u412-ln { margin: 0; padding: 8px 8px 0; list-style: none; }
+.u412-ln li, .u412-go { opacity: 0; transform: translateY(-10px); transition: opacity .15s, transform .2s; }
+.u412.is-open .u412-ln li, .u412.is-open .u412-go { opacity: 1; transform: none; transition: opacity .35s var(--ux-ease) calc(90ms + var(--i) * 55ms), transform .6s cubic-bezier(.3, 1.5, .5, 1) calc(90ms + var(--i) * 55ms); }
+.u412-ln a { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px; border-radius: 11px; color: var(--ux-ink); text-decoration: none; font-size: 15px; font-weight: 700; letter-spacing: -.02em; transition: background-color .2s; }
+.u412-ln a:hover { background: var(--ux-surface-2); }
+.u412-ln a span { color: var(--ux-ink-3); transition: transform .35s var(--ux-spring), color .2s; }
+.u412-ln a:hover span { transform: translateX(3px); color: var(--ux-ink); }
+.u412-go { display: flex; align-items: center; justify-content: center; height: 40px; margin: 6px 14px 14px; border-radius: 12px; background: var(--ux-ink); color: var(--ux-surface); text-decoration: none; font-size: 13px; font-weight: 750; }
+.u412-go:active { transform: scale(.97) !important; }
+.u412 :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+.u412-sh :focus-visible { outline-offset: -2px; }
+
+@media (max-width: 760px) { .u412 { display: block; } }
+@media (prefers-reduced-motion: reduce) {
+  .u412-sh, .u412-ln li, .u412-go, .u412-bg i { transition: none !important; }
+}

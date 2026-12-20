@@ -28,7 +28,7 @@ export default async function NewsArticle({ params }: Props) {
   const entry = newsEntries.find((item) => item.slug === slug);
   if (!entry) notFound();
   return (
-    <main className="news-page">
+    <main id="main-content" tabIndex={-1} className="news-page">
       <article className="news-page-inner news-article">
         <Link href="/news" className="news-back u373-link"><span aria-hidden="true">←</span> 近況報告一覧</Link>
         <header className="news-article-heading">

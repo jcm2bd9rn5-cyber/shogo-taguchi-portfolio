@@ -11,6 +11,7 @@ export class KoiEngine {
   private previousTime = 0;
   private accumulator = 0;
   private visible = true;
+  private paused = false;
   private disposed = false;
   private reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private resizeObserver: ResizeObserver;
@@ -26,12 +27,18 @@ export class KoiEngine {
     });
     this.intersectionObserver.observe(canvas);
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
-    window.addEventListener("pointermove", this.onPointerMove, { passive: true });
-    window.addEventListener("scroll", this.onScroll, { passive: true });
+    canvas.addEventListener("pointermove", this.onPointerMove, { passive: true });
+    canvas.addEventListener("pointerdown", this.onPointerMove, { passive: true });
+    canvas.addEventListener("pointerup", this.onPointerLeave);
+    canvas.addEventListener("pointercancel", this.onPointerLeave);
     window.addEventListener("blur", this.onPointerLeave);
-    document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
+    canvas.addEventListener("pointerleave", this.onPointerLeave);
     this.resize();
-    this.onScroll();
+    this.schedule();
+  }
+
+  setPaused(paused: boolean) {
+    this.paused = paused;
     this.schedule();
   }
 
@@ -41,10 +48,12 @@ export class KoiEngine {
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
-    window.removeEventListener("pointermove", this.onPointerMove);
-    window.removeEventListener("scroll", this.onScroll);
+    this.canvas.removeEventListener("pointermove", this.onPointerMove);
+    this.canvas.removeEventListener("pointerdown", this.onPointerMove);
+    this.canvas.removeEventListener("pointerup", this.onPointerLeave);
+    this.canvas.removeEventListener("pointercancel", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
-    document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
+    this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
   }
 
   private resize = () => {
@@ -54,11 +63,12 @@ export class KoiEngine {
     this.renderer.resize(bounds.width, bounds.height, dpr);
     this.world.resize(bounds.width, bounds.height);
     if (this.reducedMotion.matches) this.drawStill();
+    else if (this.paused) this.renderer.render(this.world);
   };
 
   private schedule() {
     cancelAnimationFrame(this.animationFrame);
-    if (this.disposed || !this.visible || this.reducedMotion.matches) return;
+    if (this.disposed || !this.visible || this.paused || this.reducedMotion.matches) return;
     this.previousTime = performance.now();
     this.animationFrame = requestAnimationFrame(this.frame);
   }
@@ -99,14 +109,10 @@ export class KoiEngine {
     const inside = x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height;
     this.world.pointer.x = x;
     this.world.pointer.y = y;
-    this.world.pointer.active = inside && event.pointerType !== "touch";
+    this.world.pointer.active = inside && (event.pointerType !== "touch" || event.buttons > 0);
   };
 
   private onPointerLeave = () => {
     this.world.pointer.active = false;
-  };
-
-  private onScroll = () => {
-    this.world.scroll = window.scrollY;
   };
 }

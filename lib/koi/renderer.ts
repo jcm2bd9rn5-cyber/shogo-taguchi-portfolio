@@ -2,7 +2,7 @@ import { clamp, hash3, smoothstep } from "./math";
 import { KOI_NODES, type Koi, type KoiWorld } from "./world";
 
 const SUBSAMPLES = [0.24, 0.28, 0.76, 0.28, 0.24, 0.74, 0.76, 0.74];
-const SKIN_GLYPHS = ["·", ":", ";", "+", "*", "#", "%", "@"];
+const SKIN_GLYPHS = ["·", ":", "+", "*", "#", "@"];
 const EDGE_GLYPHS = ["·", ".", "'", ":"];
 const FIN_GLYPHS = ["~", ":", ";", "+"];
 
@@ -102,42 +102,8 @@ export class KoiRenderer {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
     context.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.drawWater(world.time, world.scroll);
     this.drawMinnows(world);
-    this.drawKoi(world.time);
-  }
-
-  private drawWater(time: number, scroll: number) {
-    const context = this.context;
-    const cw = this.cellWidth;
-    const ch = this.cellHeight;
-    const yShift = (scroll * 0.018) % ch;
-
-    context.lineWidth = 1;
-    context.strokeStyle = "rgba(255,218,211,0.024)";
-    context.beginPath();
-    for (let column = 0; column <= this.columns; column += 2) {
-      const x = Math.round(column * cw) + 0.5;
-      context.moveTo(x, 0);
-      context.lineTo(x, this.height);
-    }
-    for (let row = -1; row <= this.rows; row += 2) {
-      const y = Math.round(row * ch + yShift) + 0.5;
-      context.moveTo(0, y);
-      context.lineTo(this.width, y);
-    }
-    context.stroke();
-
-    context.fillStyle = "rgba(226,104,90,0.12)";
-    for (let row = 0; row < this.rows; row++) {
-      for (let column = 0; column < this.columns; column++) {
-        if (hash3(column, row, 43) > 0.032) continue;
-        const pulse = 0.45 + 0.55 * Math.sin(time * 0.4 + hash3(column, row, 12) * 8);
-        context.globalAlpha = 0.25 + pulse * 0.3;
-        context.fillRect(column * cw + cw * 0.68, row * ch + ch * 0.64 + yShift, 1, 1);
-      }
-    }
-    context.globalAlpha = 1;
+    this.drawKoi();
   }
 
   private drawMinnows(world: KoiWorld) {
@@ -148,7 +114,7 @@ export class KoiRenderer {
     for (const fish of world.minnows) {
       const angle = Math.atan2(fish.vy, fish.vx);
       const glyph = Math.abs(Math.sin(angle)) > 0.72 ? "|" : Math.sin(angle) > 0.25 ? "/" : Math.sin(angle) < -0.25 ? "\\" : "—";
-      context.fillStyle = `rgba(218,184,178,${(0.06 + fish.depth * 0.13).toFixed(3)})`;
+      context.fillStyle = `rgba(186,137,132,${(0.08 + fish.depth * 0.14).toFixed(3)})`;
       context.fillText(glyph, fish.x, fish.y);
     }
   }
@@ -331,7 +297,7 @@ export class KoiRenderer {
     return COLOR_WHITE;
   }
 
-  private drawKoi(time: number) {
+  private drawKoi() {
     const context = this.context;
     const cw = this.cellWidth;
     const ch = this.cellHeight;
@@ -353,16 +319,16 @@ export class KoiRenderer {
 
       if (flag === FLAG_EDGE) {
         const glyph = EDGE_GLYPHS[(key >>> 8) % EDGE_GLYPHS.length];
-        const alpha = (0.26 + shade * 0.5) * depth;
-        context.fillStyle = color === COLOR_RED ? `rgba(215,76,58,${alpha})` : `rgba(225,230,222,${alpha})`;
+        const alpha = (0.23 + shade * 0.45) * depth;
+        context.fillStyle = color === COLOR_RED ? `rgba(238,96,88,${alpha})` : `rgba(221,202,194,${alpha})`;
         context.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
         continue;
       }
 
       if (flag === FLAG_EYE) {
-        context.fillStyle = `rgba(12,14,14,${0.9 * depth})`;
+        context.fillStyle = `rgba(34,24,24,${0.9 * depth})`;
         context.fillRect(x + 1, y + 1, cw - 1, ch - 1);
-        context.fillStyle = "rgba(232,255,205,0.9)";
+        context.fillStyle = "#fff9f6";
         context.fillText("·", x + cw / 2, y + ch / 2);
         continue;
       }
@@ -370,21 +336,20 @@ export class KoiRenderer {
       let background: string;
       let foreground: string;
       if (color === COLOR_RED) {
-        background = `rgba(${Math.round(136 + shade * 75)},${Math.round(34 + shade * 37)},${Math.round(30 + shade * 26)},${0.72 * depth})`;
-        foreground = shade > 0.62 ? "rgba(40,13,12,0.82)" : "rgba(245,219,205,0.86)";
+        background = `rgba(${Math.round(173 + shade * 66)},${Math.round(39 + shade * 40)},${Math.round(37 + shade * 39)},${0.9 * depth})`;
+        foreground = `rgba(255,226,215,${0.86 * depth})`;
       } else if (color === COLOR_BLACK) {
-        background = `rgba(22,25,24,${0.9 * depth})`;
-        foreground = "rgba(210,219,211,0.74)";
+        background = `rgba(63,44,43,${0.86 * depth})`;
+        foreground = `rgba(205,182,177,${0.8 * depth})`;
       } else {
-        const level = Math.round(126 + shade * 100);
-        background = `rgba(${level},${Math.min(236, level + 5)},${Math.max(118, level - 2)},${0.66 * depth})`;
-        foreground = shade > 0.58 ? "rgba(26,29,27,0.86)" : "rgba(239,243,235,0.88)";
+        const level = Math.round(161 + shade * 67);
+        background = `rgba(${level + 12},${level + 5},${level + 1},${0.76 * depth})`;
+        foreground = `rgba(255,240,233,${(0.58 - shade * 0.22) * depth})`;
+        if (shade > 0.5) foreground = `rgba(40,28,28,${0.72 * depth})`;
       }
 
       context.fillStyle = background;
       context.fillRect(x + 1, y + 1, cw - 1, ch - 1);
-      const shimmer = hash3(key, Math.floor(time * 2.1), 17);
-      if (shimmer > 0.988) foreground = "#ff493d";
       context.fillStyle = foreground;
       const glyphs = flag === FLAG_FIN ? FIN_GLYPHS : SKIN_GLYPHS;
       const glyphIndex = clamp(Math.floor((1 - shade) * glyphs.length), 0, glyphs.length - 1);
