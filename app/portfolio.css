@@ -300,10 +300,6 @@
 .work-url span { color: var(--accent); font-size: 1.02rem; transition: transform .25s var(--ease-out); }
 .work-card:hover .work-url span, .work-card:focus-within .work-url span { transform: translate(2px, -2px); }
 
-.about { border-block: 1px solid var(--line); background: var(--wash); }
-.about-layout { display: grid; grid-template-columns: minmax(0, .73fr) minmax(0, 1fr); gap: clamp(1.75rem, 6.5vw, 6.5rem); }
-.about-copy p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.9; }
-.about-copy .about-lead { margin-bottom: .55rem; color: var(--ink); font-size: clamp(1.05rem, 2vw, 1.42rem); font-weight: 600; line-height: 1.67; }
 .profile-facts { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 1.1rem; margin: 1.5rem 0 0; padding-top: 1.05rem; border-top: 1px solid var(--line-strong); }
 .profile-facts dt { color: var(--muted); font-size: .73rem; }
 .profile-facts dd { margin: .35rem 0 0; color: var(--ink); font: .79rem/1.5 var(--font-mono), monospace; }
@@ -343,7 +339,6 @@
   .koi-caption { margin-inline: .55rem; }
   .work-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .work-drawing { font-size: clamp(.52rem, 1.6vw, .75rem); }
-  .about-layout { grid-template-columns: 1fr; gap: 0; }
 }
 @media (max-width: 510px) {
   .hero-description > span, .hero-bio > span { display: block; }

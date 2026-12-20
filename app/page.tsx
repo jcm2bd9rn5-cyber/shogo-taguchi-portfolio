@@ -56,20 +56,6 @@ export default function Home() {
         <SelectedWorks />
       </section>
 
-      <section className="about landing-section" id="about" aria-labelledby="about-title">
-        <div className="landing-frame about-layout">
-          <div className="landing-heading">
-            <p lang="en">About</p>
-            <h2 id="about-title">プロフィール</h2>
-          </div>
-          <div className="about-copy">
-            <p className="about-lead">{profile.approach}</p>
-            <p>個人で制作したStriveの公開・改善から、GuruMeetでのチーム開発、AIを用いた図面検索まで、さまざまな課題を扱ってきました。</p>
-            <Link className="u373-link about-more" href="/about">プロフィール・活動年表を見る <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-      </section>
-
       <section className="stack landing-section landing-frame" id="stack" aria-labelledby="stack-title">
         <div className="landing-heading">
           <p lang="en">Skills</p>
